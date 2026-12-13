@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { pool } from './db.js'
 import authRoutes from './routes/auth.js'
+import googleRoutes from './routes/google.js'
 import settingsRoutes from './routes/settings.js'
 import sourceRoutes from './routes/sources.js'
 import projectRoutes from './routes/projects.js'
@@ -50,6 +51,7 @@ app.get('/api/health', async (_req, res) => {
   }
 })
 
+app.use('/api/auth/google', googleRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/settings', settingsRoutes)
 app.use('/api/sources', sourceRoutes)

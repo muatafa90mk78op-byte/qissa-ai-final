@@ -1820,6 +1820,20 @@ select {
   color: var(--muted);
 }
 
+.auth-google {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 400px;
+}
+
+.auth-google .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
 .auth-note {
   max-width: 400px;
   padding: 12px 14px;

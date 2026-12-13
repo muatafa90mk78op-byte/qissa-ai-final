@@ -28,8 +28,9 @@ provide an authorized downloadable file.
 - **API:** Express (Node 22), PostgreSQL for accounts/projects/assets/jobs, `pg` with SQL migrations.
 - **Media:** FFprobe/FFmpeg for verification and thumbnails; files stay in private storage and are
   streamed only through an authenticated route.
-- **Auth:** email + password with an httpOnly session cookie. Google sign-in and Drive import are
-  intentionally shown as *not configured* until OAuth credentials exist.
+- **Auth:** email + password with an httpOnly session cookie, plus **Sign in with Google** through
+  the OAuth authorization-code flow (`prompt=select_account`, so Google lists the saved accounts and
+  the user picks one). Google Drive import still needs its own connection.
 
 ## Running locally
 
@@ -42,6 +43,21 @@ npm run dev                   # web client on :3000 (proxies /api)
 ```
 
 FFprobe/FFmpeg must be installed (`apt-get install ffmpeg`).
+
+### Sign in with Google
+
+Google sign-in is live in the UI as soon as the OAuth client exists:
+
+1. Google Cloud Console → **APIs & Services → Credentials → Create credentials → OAuth client ID**,
+   application type **Web application**.
+2. Add `<your app URL>/api/auth/google/callback` as an **Authorized redirect URI**.
+3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (in the Base44 dashboard's secret store when
+   running here). `GOOGLE_REDIRECT_URI` is only needed when the public URL cannot be derived from the
+   request.
+
+Until both values are present the button stays disabled and the screen says Google sign-in is not
+configured. The flow requests `prompt=select_account`, so Google always shows the account list and the
+user chooses which saved account to continue with.
 
 ## Tests
 

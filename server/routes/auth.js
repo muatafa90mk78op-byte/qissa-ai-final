@@ -11,6 +11,7 @@ import {
   verifyPassword,
 } from '../auth.js'
 import { clientAddress, rateLimit } from '../security.js'
+import { googleConfigured } from '../google.js'
 
 const router = express.Router()
 
@@ -34,6 +35,12 @@ const loginAccountLimiter = rateLimit({
 function passwordProblem(password) {
   return password.length < MIN_PASSWORD || password.length > MAX_PASSWORD
 }
+
+// Public capability probe so the sign-in screen knows whether the Google button
+// can start a real OAuth flow.
+router.get('/providers', (_req, res) => {
+  res.json({ google: googleConfigured() })
+})
 
 router.post('/register', registerLimiter, async (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase()

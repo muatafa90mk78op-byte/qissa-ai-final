@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext.jsx'
+import { api } from '../lib/api.js'
+import { IconGoogle } from '../components/Icons.jsx'
 
 export default function Login() {
   const { t, login, register, errorText, locale, setLocale } = useApp()
@@ -8,8 +10,18 @@ export default function Login() {
   const [mode, setMode] = useState('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(() =>
+    new URLSearchParams(window.location.search).get('google') === 'failed' ? t('auth.googleFailed') : '',
+  )
   const [busy, setBusy] = useState(false)
+  const [googleReady, setGoogleReady] = useState(false)
+
+  useEffect(() => {
+    api
+      .providers()
+      .then((providers) => setGoogleReady(Boolean(providers?.google)))
+      .catch(() => setGoogleReady(false))
+  }, [])
 
   const submit = async (event) => {
     event.preventDefault()
@@ -110,7 +122,26 @@ export default function Login() {
           </button>
         </p>
 
-        <p className="auth-note">{t('auth.googleUnavailable')}</p>
+        <div className="auth-google">
+          {googleReady ? (
+            <a
+              className="btn btn-ghost btn-block"
+              href="/api/auth/google/start"
+              target="_top"
+              rel="noopener noreferrer"
+            >
+              <IconGoogle />
+              {t('auth.googleSignIn')}
+            </a>
+          ) : (
+            <button type="button" className="btn btn-ghost btn-block" disabled>
+              <IconGoogle />
+              {t('auth.googleSignIn')}
+            </button>
+          )}
+          <p className="auth-note">{googleReady ? t('auth.googleHint') : t('auth.googleUnavailable')}</p>
+        </div>
+
         <p className="auth-credit">{t('app.credit')}</p>
       </section>
     </div>

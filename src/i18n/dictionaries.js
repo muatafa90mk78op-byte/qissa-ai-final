@@ -40,6 +40,10 @@ export const en = {
   'auth.passwordHint': 'At least 8 characters.',
   'auth.haveAccount': 'Already have an account?',
   'auth.noAccount': 'New to CLIPORA?',
+  'auth.googleSignIn': 'Continue with Google',
+  'auth.googleHint':
+    'Google will show the accounts saved in your browser so you can choose which one to sign in with.',
+  'auth.googleFailed': 'Google sign-in could not be completed. Please try again.',
   'auth.googleUnavailable':
     'Google sign-in is not configured on this deployment yet. Continue with an email account; your projects are stored on the server.',
   'auth.or': 'or',
@@ -277,6 +281,9 @@ export const ar = {
   'auth.passwordHint': '٨ أحرف على الأقل.',
   'auth.haveAccount': 'لديك حساب بالفعل؟',
   'auth.noAccount': 'جديد على CLIPORA؟',
+  'auth.googleSignIn': 'المتابعة عبر Google',
+  'auth.googleHint': 'سيعرض Google الحسابات المحفوظة لديك لتختار الحساب الذي تريد تسجيل الدخول به.',
+  'auth.googleFailed': 'تعذّر إكمال تسجيل الدخول عبر Google. حاول مرة أخرى.',
   'auth.googleUnavailable':
     'تسجيل الدخول عبر Google غير مهيأ في هذا النشر بعد. تابع بحساب بريد إلكتروني، ومشاريعك محفوظة على الخادم.',
   'auth.or': 'أو',
