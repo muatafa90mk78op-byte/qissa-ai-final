@@ -2,17 +2,22 @@ import express from 'express'
 import { requireUser } from '../auth.js'
 import { classifyUrl, IngestError, probeDirectMedia } from '../ingest/url.js'
 import { fetchYouTubeMetadata } from '../ingest/youtube.js'
+import { rateLimit } from '../security.js'
 import { ERROR_MESSAGES, ERROR_CODES } from '../states.js'
 
 const router = express.Router()
 
 const maxRemoteBytes = Number(process.env.MAX_REMOTE_BYTES || 1024 * 1024 * 1024)
 
+// Each validation performs outbound DNS + HTTP requests, so cap how often one
+// client can make the API fetch on its behalf.
+const validateLimiter = rateLimit({ name: 'source-validate', windowMs: 60 * 1000, max: 30 })
+
 /**
  * Classify a link before any project exists. This is the "source availability"
  * check the Create screen shows: metadata-only links never look importable.
  */
-router.post('/validate', requireUser, async (req, res) => {
+router.post('/validate', requireUser, validateLimiter, async (req, res) => {
   const raw = String(req.body?.url || '').trim()
   if (!raw) return res.status(400).json({ error: ERROR_CODES.INVALID_URL })
 

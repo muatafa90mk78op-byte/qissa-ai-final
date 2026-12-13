@@ -12,6 +12,9 @@ async function request(path, options = {}) {
     credentials: 'same-origin',
     ...options,
     headers: {
+      // Required by the API's CSRF guard: a cross-site form or plain fetch cannot
+      // set a custom header, so every state-changing request must carry this one.
+      'X-Requested-With': 'XMLHttpRequest',
       ...(options.body && !(options.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
       ...options.headers,
     },

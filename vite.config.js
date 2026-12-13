@@ -11,6 +11,13 @@ export default defineConfig({
     host: '0.0.0.0',
     port: Number(process.env.PORT || 3000),
     strictPort: true,
+    // Safe hardening for the document itself. Frame protection and CSP are
+    // intentionally left to the hosting layer so the preview iframe keeps working.
+    headers: {
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'X-DNS-Prefetch-Control': 'off',
+    },
     proxy: {
       '/api': {
         target: apiTarget,

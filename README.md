@@ -58,6 +58,31 @@ npm test                      # source classification + SSRF guard unit tests
 - Link ingestion resolves DNS and refuses private, loopback and link-local addresses (SSRF guard),
   re-checking every redirect hop.
 
+## Security
+
+- **Hardened responses** (`server/security.js`): `nosniff`, `DENY` framing, `no-referrer`,
+  locked-down CSP, restrictive `Permissions-Policy`, `no-store` caching, and HSTS whenever the
+  request arrived over HTTPS.
+- **CSRF protection:** every state-changing request must send `X-Requested-With: XMLHttpRequest`
+  (the web client does this automatically). Cross-site forms and plain cross-origin fetches cannot
+  set a custom header, so forged writes are rejected with `403 CSRF_REJECTED`.
+- **Rate limiting:** a global per-client ceiling plus tighter budgets on sign-in, registration,
+  source validation, link imports and uploads (`429` with `Retry-After`).
+- **Accounts:** bcrypt hashes, constant-time login (no account enumeration by timing), passwords
+  between 8 and 1024 characters, algorithm-pinned (`HS256`) session JWTs, `httpOnly`/`SameSite=Lax`
+  cookies that also get `Secure` over HTTPS, and failed logins recorded in `audit_events`.
+- **Input handling:** strict JSON body cap, bounded multipart fields, UUID validation before any
+  project id reaches SQL or the filesystem, parameterized queries everywhere, and the SSRF guard on
+  every outbound source fetch and redirect hop.
+
+API clients other than the web app must send the CSRF header on `POST`/`PUT`/`DELETE`, for example:
+
+```bash
+curl -X POST http://localhost:8000/api/auth/login \
+  -H 'Content-Type: application/json' -H 'X-Requested-With: XMLHttpRequest' \
+  -d '{"email":"you@example.com","password":"••••••••"}'
+```
+
 ## Repository layout
 
 ```

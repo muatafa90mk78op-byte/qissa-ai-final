@@ -7,12 +7,21 @@ import settingsRoutes from './routes/settings.js'
 import sourceRoutes from './routes/sources.js'
 import projectRoutes from './routes/projects.js'
 import { ensureStorage } from './ingest/media.js'
+import { csrfGuard, rateLimit, securityHeaders } from './security.js'
 
 const run = promisify(execFile)
 const app = express()
 const port = Number(process.env.PORT || 8000)
 
 app.disable('x-powered-by')
+app.disable('etag')
+
+// Hardening headers, CSRF protection for cookie-authenticated writes, and a
+// global request ceiling applied before any body is read.
+app.use(securityHeaders)
+app.use('/api', csrfGuard)
+app.use('/api', rateLimit({ name: 'global', windowMs: 60_000, max: 300 }))
+
 app.use(express.json({ limit: '256kb' }))
 
 // Minimal cookie parsing so the session cookie needs no extra dependency.
@@ -35,7 +44,9 @@ app.get('/api/health', async (_req, res) => {
     await run('ffprobe', ['-version'], { timeout: 5000 })
     res.json({ ok: true, service: 'clipora-ai', db: true, ffprobe: true })
   } catch (err) {
-    res.status(503).json({ ok: false, error: String(err.message || err) })
+    // Never echo internal error details to an unauthenticated caller.
+    console.error('[api] health check failed', err)
+    res.status(503).json({ ok: false, service: 'clipora-ai' })
   }
 })
 
@@ -45,8 +56,14 @@ app.use('/api/sources', sourceRoutes)
 app.use('/api/projects', projectRoutes)
 
 app.use((err, _req, res, _next) => {
-  console.error('[api] unhandled error', err)
   if (res.headersSent) return
+  if (err?.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'INVALID_JSON' })
+  }
+  if (err?.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'PAYLOAD_TOO_LARGE' })
+  }
+  console.error('[api] unhandled error', err)
   res.status(500).json({ error: 'INTERNAL_ERROR' })
 })
 
