@@ -476,6 +476,7 @@ router.delete('/:id', requireUser, async (req, res) => {
   if (!project) return res.status(404).json({ error: 'NOT_FOUND' })
   await query('delete from projects where id = $1 and user_id = $2', [req.params.id, req.user.id])
   await fsp.rm(path.join(UPLOAD_DIR, req.params.id), { recursive: true, force: true })
+  await fsp.rm(path.join(storagePath('clips'), req.params.id), { recursive: true, force: true })
   await fsp.rm(path.join(storagePath('thumbnails'), `${req.params.id}.jpg`), { force: true })
   await query('insert into audit_events (user_id, action, detail) values ($1, $2, $3)', [
     req.user.id,

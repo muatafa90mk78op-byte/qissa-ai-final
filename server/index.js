@@ -7,6 +7,7 @@ import googleRoutes from './routes/google.js'
 import settingsRoutes from './routes/settings.js'
 import sourceRoutes from './routes/sources.js'
 import projectRoutes from './routes/projects.js'
+import clipRoutes from './routes/clips.js'
 import { ensureStorage } from './ingest/media.js'
 import { csrfGuard, rateLimit, securityHeaders } from './security.js'
 
@@ -55,6 +56,7 @@ app.use('/api/auth/google', googleRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/settings', settingsRoutes)
 app.use('/api/sources', sourceRoutes)
+app.use('/api/projects/:id/clips', clipRoutes)
 app.use('/api/projects', projectRoutes)
 
 app.use((err, _req, res, _next) => {
